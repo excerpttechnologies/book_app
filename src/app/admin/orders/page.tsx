@@ -10,6 +10,7 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [filterPayment, setFilterPayment] = useState('');
@@ -22,14 +23,29 @@ export default function AdminOrdersPage() {
   const [editInvoice, setEditInvoice] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const fetchOrders = () => {
+  const fetchOrders = async () => {
     setLoading(true);
+    setError('');
     const params = new URLSearchParams({ page: String(page), limit: '20', ...(search && { search }), ...(filterStatus && { status: filterStatus }), ...(filterPayment && { paymentStatus: filterPayment }) });
-    fetch(`/api/orders?${params}`).then(r => r.json()).then(d => {
-      setOrders(d.orders || []);
-      setTotal(d.pagination?.total || 0);
+
+    try {
+      const response = await fetch(`/api/orders?${params}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to fetch orders');
+      }
+
+      setOrders(data.orders || []);
+      setTotal(data.pagination?.total || 0);
+    } catch (fetchError: any) {
+      setOrders([]);
+      setTotal(0);
+      setError(fetchError?.message || 'Failed to fetch orders');
+      toast.error('Could not load orders');
+    } finally {
       setLoading(false);
-    });
+    }
   };
 
   useEffect(() => { fetchOrders(); }, [page, search, filterStatus, filterPayment]);
@@ -101,41 +117,47 @@ export default function AdminOrdersPage() {
             <tbody>
               {loading ? (
                 [...Array(5)].map((_, i) => <tr key={i}><td colSpan={10}><div style={{ height: 20, background: 'var(--bg-secondary)', borderRadius: 4 }} /></td></tr>)
-              ) : orders.map((order, idx) => (
-                <tr key={order._id}>
-                  <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>{(page-1)*20+idx+1}</td>
-                  <td style={{ fontSize: 12, fontWeight: 500 }}>{order.orderId}</td>
-                  <td>
-                    <div style={{ fontSize: 13, fontWeight: 500 }}>{order.userName}</div>
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{order.userEmail}</div>
-                  </td>
-                  <td style={{ fontSize: 13 }}>{order.billingAddress?.phone}</td>
-                  <td style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 150 }}>
-                    {order.billingAddress?.addressLine1}, {order.billingAddress?.city}, {order.billingAddress?.state} - {order.billingAddress?.pincode}
-                  </td>
-                  <td>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      {order.items?.map((item: any) => (
-                        <div key={item.bookId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <img src={item.image} alt="" style={{ width: 24, height: 32, objectFit: 'cover', borderRadius: 3 }} onError={e => { (e.target as HTMLImageElement).src = 'https://placehold.co/24x32/f5efe6/b5451b?text=B'; }} />
-                          <div>
-                            <div style={{ fontSize: 11, fontWeight: 500, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</div>
-                            <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Qty: {item.quantity}</div>
+              ) : error ? (
+                <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40, color: 'var(--text-secondary)' }}>{error}</td></tr>
+              ) : orders.length === 0 ? (
+                <tr><td colSpan={10} style={{ textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>No orders found</td></tr>
+              ) : (
+                orders.map((order, idx) => (
+                  <tr key={order._id}>
+                    <td style={{ fontSize: 13, color: 'var(--text-muted)' }}>{(page-1)*20+idx+1}</td>
+                    <td style={{ fontSize: 12, fontWeight: 500 }}>{order.orderId}</td>
+                    <td>
+                      <div style={{ fontSize: 13, fontWeight: 500 }}>{order.userName}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{order.userEmail}</div>
+                    </td>
+                    <td style={{ fontSize: 13 }}>{order.billingAddress?.phone}</td>
+                    <td style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 150 }}>
+                      {order.billingAddress?.addressLine1}, {order.billingAddress?.city}, {order.billingAddress?.state} - {order.billingAddress?.pincode}
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {order.items?.map((item: any) => (
+                          <div key={item.bookId} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <img src={item.image} alt="" style={{ width: 24, height: 32, objectFit: 'cover', borderRadius: 3 }} onError={e => { (e.target as HTMLImageElement).src = 'https://placehold.co/24x32/f5efe6/b5451b?text=B'; }} />
+                            <div>
+                              <div style={{ fontSize: 11, fontWeight: 500, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</div>
+                              <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>Qty: {item.quantity}</div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td style={{ fontWeight: 700, fontSize: 14 }}>₹{order.totalAmount}</td>
-                  <td><span className={`badge ${order.paymentStatus === 'paid' ? 'badge-green' : 'badge-gold'}`} style={{ fontSize: 11 }}>{order.paymentStatus}</span></td>
-                  <td><span className={`badge ${STATUS_COLORS[order.orderStatus] || 'badge-gray'}`} style={{ fontSize: 11 }}>{order.orderStatus}</span></td>
-                  <td>
-                    <button onClick={() => openOrder(order)} style={{ background: 'var(--bg-secondary)', border: 'none', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <FiEye size={13} /> View
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                        ))}
+                      </div>
+                    </td>
+                    <td style={{ fontWeight: 700, fontSize: 14 }}>₹{order.totalAmount}</td>
+                    <td><span className={`badge ${order.paymentStatus === 'paid' ? 'badge-green' : 'badge-gold'}`} style={{ fontSize: 11 }}>{order.paymentStatus}</span></td>
+                    <td><span className={`badge ${STATUS_COLORS[order.orderStatus] || 'badge-gray'}`} style={{ fontSize: 11 }}>{order.orderStatus}</span></td>
+                    <td>
+                      <button onClick={() => openOrder(order)} style={{ background: 'var(--bg-secondary)', border: 'none', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <FiEye size={13} /> View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

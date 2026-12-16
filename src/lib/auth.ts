@@ -61,7 +61,10 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
     async jwt({ token, user, account }) {
-      if (user) {
+      // Refresh database-backed fields on every callback. `user` is only
+      // present during the initial sign-in, while subsequent requests use
+      // the existing token.
+      if (token.email) {
         await connectDB();
         const dbUser = await User.findOne({ email: token.email });
         if (dbUser) {

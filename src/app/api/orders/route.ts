@@ -43,6 +43,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ orders, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
   } catch (error) {
+    console.error('Failed to fetch orders:', error);
     return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
   }
 }
