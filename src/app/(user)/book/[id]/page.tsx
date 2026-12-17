@@ -119,7 +119,7 @@ export default function BookDetailPage() {
 
           {/* CTA */}
           <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-            <button onClick={addToCart} className="btn-secondary" disabled={addingCart || book.stock === 0} style={{ flex: 1, justifyContent: 'center', minWidth: 140 }}>
+            <button onClick={addToCart} className="btn-cart" disabled={addingCart || book.stock === 0} style={{ flex: 1, justifyContent: 'center', minWidth: 140 }}>
               <FiShoppingCart size={16} /> {addingCart ? 'Adding...' : 'Add to Cart'}
             </button>
             <button onClick={buyNow} className="btn-primary" disabled={book.stock === 0} style={{ flex: 1, justifyContent: 'center', minWidth: 140 }}>

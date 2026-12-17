@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="900" viewBox="0 0 150 900" fill="none">
+  <defs>
+    <g id="mandala" stroke="#9B6A1C" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="56" opacity=".32"/><circle r="49" opacity=".48"/><circle r="43" opacity=".3"/>
+      <circle r="34" opacity=".52"/><circle r="27" opacity=".34"/><circle r="18" opacity=".48"/><circle r="8" opacity=".46"/>
+      <g opacity=".48">
+        <path id="petal" d="M0-57 C8-49 10-40 0-33 C-10-40-8-49 0-57Z"/>
+        <path d="M0-43 C7-37 8-29 0-24 C-8-29-7-37 0-43Z"/>
+        <path d="M0-33 L0-19 M0-18 L0-8"/>
+        <circle cx="0" cy="-48" r="1.5" fill="#9B6A1C" stroke="none"/>
+        <circle cx="0" cy="-29" r="1.2" fill="#9B6A1C" stroke="none"/>
+      </g>
+      <g opacity=".42">
+        <use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/>
+      </g>
+      <g opacity=".3">
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(15)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(45)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(75)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(105)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(135)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(165)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(195)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(225)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(255)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(285)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(315)"/>
+        <path d="M0-34 C13-31 20-22 17-11 C8-13 2-20 0-34Z" transform="rotate(345)"/>
+      </g>
+      <g fill="#9B6A1C" stroke="none" opacity=".58">
+        <circle cx="0" cy="-63" r="1.5"/><circle cx="31.5" cy="-54.6" r="1.5"/><circle cx="54.6" cy="-31.5" r="1.5"/><circle cx="63" cy="0" r="1.5"/><circle cx="54.6" cy="31.5" r="1.5"/><circle cx="31.5" cy="54.6" r="1.5"/><circle cx="0" cy="63" r="1.5"/><circle cx="-31.5" cy="54.6" r="1.5"/><circle cx="-54.6" cy="31.5" r="1.5"/><circle cx="-63" cy="0" r="1.5"/><circle cx="-54.6" cy="-31.5" r="1.5"/><circle cx="-31.5" cy="-54.6" r="1.5"/>
+      </g>
+    </g>
+  </defs>
+  <g opacity="1">
+    <path d="M10 0V900 M16 0V900" stroke="#9B6A1C" stroke-width="1.2" opacity=".82"/>
+    <use href="#mandala" x="8" y="178"/>
+    <use href="#mandala" x="145" y="450"/>
+    <use href="#mandala" x="8" y="724"/>
+    <path d="M0 10H150 M0 890H150" stroke="#9B6A1C" stroke-width="1.4" opacity=".94"/>
+    <path d="M3 16H147 M3 884H147" stroke="#9B6A1C" stroke-width=".9" opacity=".78"/>
+  </g>
+</svg>

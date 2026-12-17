@@ -43,7 +43,7 @@ function OrdersContent() {
         toast.success('Payment successful!');
         setOrders(o => o.map(x => x._id === order._id ? { ...x, paymentStatus: 'paid' } : x));
       },
-      theme: { color: '#B5451B' },
+      theme: { color: '#2F6F9F' },
     };
     new (window as any).Razorpay(options).open();
   };

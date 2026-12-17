@@ -29,7 +29,7 @@ export default function TestimonialsSection() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               {t.image
                 ? <img src={t.image} alt={t.name} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }} />
-                : <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--accent-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1F3A52', fontWeight: 600 }}>{t.name[0]}</div>}
+                : <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#F7EFE2', border: '1px solid rgba(197,155,71,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2F6F9F', fontWeight: 600 }}>{t.name[0]}</div>}
               <div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{t.name}</div>
                 {t.designation && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t.designation}</div>}

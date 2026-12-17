@@ -43,7 +43,7 @@ export default function AdDisplay() {
       {/* Center Popup */}
       {popupAd && (
         <div className="overlay" onClick={() => popupAd.isSkippable && dismiss(popupAd._id)}>
-          <div onClick={e => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 16, overflow: 'hidden', maxWidth: 480, width: '90vw', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', position: 'relative', animation: 'fadeIn 0.3s ease' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#FFFFFF', border: '1px solid rgba(197,155,71,0.35)', borderRadius: 16, overflow: 'hidden', maxWidth: 480, width: '90vw', boxShadow: '0 20px 60px rgba(61,30,16,0.22)', position: 'relative', animation: 'fadeIn 0.3s ease' }}>
             {popupAd.image && <img src={popupAd.image} alt={popupAd.title} style={{ width: '100%', maxHeight: 240, objectFit: 'cover' }} />}
             <div style={{ padding: 24 }}>
               <h3 style={{ marginBottom: 8 }}>{popupAd.title}</h3>
@@ -65,7 +65,7 @@ export default function AdDisplay() {
 
       {/* Bottom Banner */}
       {bottomAd && (
-        <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 20, background: '#1F3A52', color: '#fff', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 20, background: '#183B56', borderTop: '2px solid #C59B47', color: '#fff', padding: '12px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {bottomAd.image && <img src={bottomAd.image} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover' }} />}
             <div>
@@ -75,7 +75,7 @@ export default function AdDisplay() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {bottomAd.link && (
-              <a href={bottomAd.link} style={{ background: '#fff', color: '#1F3A52', padding: '6px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
+              <a href={bottomAd.link} style={{ background: '#FDF8F0', color: '#3D1E10', padding: '6px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600 }}>
                 {bottomAd.buttonText || 'View'}
               </a>
             )}

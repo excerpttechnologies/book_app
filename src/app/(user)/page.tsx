@@ -56,10 +56,10 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero Slider */}
-      <section style={{ position: 'relative', height: 480, overflow: 'hidden', background: 'linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 50%, var(--gold) 100%)' }}>
+      <section className="traditional-hero" style={{ position: 'relative', height: 480, overflow: 'hidden', background: 'linear-gradient(135deg, #24577F 0%, #2F6F9F 52%, #C59B47 100%)' }}>
         {currentSlide?.image
           ? <img src={currentSlide.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} />
-          : <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, #8B3214 0%, #B5451B 50%, #C9943A 100%)' }} />
+          : <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(135deg, #24577F 0%, #2F6F9F 52%, #C59B47 100%)' }} />
         }
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ textAlign: 'center', color: '#fff', padding: '0 20px', maxWidth: 700 }}>
@@ -138,6 +138,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="lotus-divider" aria-hidden="true">🪷</div>
 
       {/* Best Sellers */}
       {bestSellers.length > 0 && (

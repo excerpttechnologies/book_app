@@ -7,6 +7,22 @@ import { FiCreditCard, FiClock, FiEdit2 } from 'react-icons/fi';
 
 declare global { interface Window { Razorpay: any; } }
 
+const ensureRazorpayLoaded = () => new Promise<void>((resolve, reject) => {
+  if (typeof window.Razorpay === 'function') {
+    resolve();
+    return;
+  }
+
+  let script = document.querySelector<HTMLScriptElement>('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+  if (!script) {
+    script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    document.head.appendChild(script);
+  }
+  script.addEventListener('load', () => resolve(), { once: true });
+  script.addEventListener('error', () => reject(new Error('Payment gateway failed to load')), { once: true });
+});
+
 const INDIA_STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Chandigarh','Puducherry'];
 
 const emptyAddress = { firstName:'', lastName:'', company:'', addressLine1:'', addressLine2:'', city:'', state:'Tamil Nadu', country:'India', pincode:'', phone:'', email:'', gstin:'' };
@@ -42,12 +58,6 @@ export default function CheckoutPage() {
     });
   }, [session]);
 
-  useEffect(() => {
-    const s = document.createElement('script');
-    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    document.head.appendChild(s);
-  }, []);
-
   const handlePlaceOrder = async () => {
     if (!address.firstName || !address.addressLine1 || !address.city || !address.pincode || !address.phone) {
       toast.error('Please fill all required address fields'); return;
@@ -56,8 +66,11 @@ export default function CheckoutPage() {
 
     try {
       if (payMethod === 'razorpay') {
+        await ensureRazorpayLoaded();
         const rpRes = await fetch('/api/payment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: subtotal }) });
-        const { order: rpOrder } = await rpRes.json();
+        const rpData = await rpRes.json();
+        if (!rpRes.ok || !rpData.order?.id) throw new Error(rpData.error || 'Could not start payment');
+        const rpOrder = rpData.order;
 
         const options = {
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -68,32 +81,41 @@ export default function CheckoutPage() {
           order_id: rpOrder.id,
           prefill: { name: `${address.firstName} ${address.lastName}`, email: address.email, contact: address.phone },
           handler: async (response: any) => {
-            const orderRes = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(i => ({ bookId: i.bookId, quantity: i.quantity })), billingAddress: address, paymentMethod: 'razorpay', razorpayOrderId: rpOrder.id }) });
-            const { order } = await orderRes.json();
-            await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: order._id }) });
+            try {
+              const orderRes = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(i => ({ bookId: i.bookId, quantity: i.quantity })), billingAddress: address, paymentMethod: 'razorpay', razorpayOrderId: rpOrder.id }) });
+              const orderData = await orderRes.json();
+              if (!orderRes.ok || !orderData.order?._id) throw new Error(orderData.error || 'Could not save your order');
 
-            // Save address if new
-            if (!useExisting) {
-              await fetch(`/api/users/${session!.user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addresses: [...(user?.addresses || []), { ...address, isDefault: true }] }) });
+              const verifyRes = await fetch('/api/payment/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...response, orderId: orderData.order._id }) });
+              const verifyData = await verifyRes.json();
+              if (!verifyRes.ok || !verifyData.success) throw new Error(verifyData.error || 'Payment verification failed');
+
+              if (!useExisting) {
+                await fetch(`/api/users/${session!.user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addresses: [...(user?.addresses || []), { ...address, isDefault: true }] }) });
+              }
+              toast.success('Order placed successfully!');
+              router.push(`/orders?new=${orderData.order._id}`);
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : 'Failed to save your order');
+              setPlacing(false);
             }
-            toast.success('Order placed successfully!');
-            router.push(`/orders?new=${order._id}`);
           },
           modal: { ondismiss: () => { setPlacing(false); toast.error('Payment cancelled'); } },
-          theme: { color: '#B5451B' },
+          theme: { color: '#2F6F9F' },
         };
         new window.Razorpay(options).open();
       } else {
         const orderRes = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(i => ({ bookId: i.bookId, quantity: i.quantity })), billingAddress: address, paymentMethod: 'pay_later' }) });
-        const { order } = await orderRes.json();
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.order?._id) throw new Error(orderData.error || 'Could not save your order');
         if (!useExisting) {
           await fetch(`/api/users/${session!.user.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ addresses: [...(user?.addresses || []), { ...address, isDefault: true }] }) });
         }
         toast.success('Order placed! Pay later.');
-        router.push(`/orders?new=${order._id}`);
+        router.push(`/orders?new=${orderData.order._id}`);
       }
     } catch (err) {
-      toast.error('Failed to place order');
+      toast.error(err instanceof Error ? err.message : 'Failed to place order');
       setPlacing(false);
     }
   };

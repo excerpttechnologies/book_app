@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSession, signIn, signOut } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   FiSearch, FiHeart, FiShoppingCart, FiUser, FiMenu, FiX,
   FiSun, FiMoon, FiChevronDown, FiLogOut, FiPackage, FiPhone, FiHelpCircle,
@@ -18,16 +18,19 @@ const categories = [
 const languages = ['Tamil', 'Telugu', 'English'];
 
 // ─── Design tokens ─────────────────────────────────────────────────────────
-const NAVY   = 'rgb(11, 11, 11)';
-const GRAD   = 'linear-gradient(135deg, rgb(153, 187, 207) 0%, rgb(148, 193, 224) 100%)';
-const LIGHT  = '#eef5fa';
-const BORDER = '#d4e4ef';
-const MUTED  = '#5489b4';
-const BG     = '#f5f9fc';
+const NAVY   = '#3D1E10';
+const GRAD   = 'linear-gradient(135deg, #E6D2A8 0%, #C59B47 100%)';
+const LIGHT  = '#F7EFE2';
+const ACTIVE_BG = '#F7EFE2';
+const ACTIVE_BLUE = '#D96B27';
+const BORDER = 'rgba(197, 155, 71, 0.35)';
+const MUTED  = '#6E5849';
+const BG     = '#FDF8F0';
 
 export default function Navbar() {
   const { data: session } = useSession();
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
   const router = useRouter();
 
   const [mobileOpen, setMobileOpen]       = useState(false);
@@ -37,6 +40,17 @@ export default function Navbar() {
   const [userMenuOpen, setUserMenuOpen]   = useState(false);
   const [scrolled, setScrolled]           = useState(false);
   const [mobileSearch, setMobileSearch]   = useState(false);
+  const [activeLanguage, setActiveLanguage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncLanguage = () => {
+      const language = new URLSearchParams(window.location.search).get('language');
+      setActiveLanguage(languages.find(item => item.toLowerCase() === language?.toLowerCase()) ?? null);
+    };
+    syncLanguage();
+    window.addEventListener('popstate', syncLanguage);
+    return () => window.removeEventListener('popstate', syncLanguage);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -83,7 +97,7 @@ export default function Navbar() {
 
   const badge: React.CSSProperties = {
     position: 'absolute', top: 2, right: 2,
-    background: NAVY, color: '#fff',
+    background: '#D96B27', color: '#fff',
     borderRadius: '50%', width: 16, height: 16,
     fontSize: 9, display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontWeight: 700,
@@ -118,29 +132,55 @@ export default function Navbar() {
           color: ${NAVY} !important;
           border-color: ${BORDER} !important;
         }
-        .nav-lang-link:hover {
-          background: ${GRAD} !important;
-          border-color: transparent !important;
-        }
         .nav-icon-hover:hover {
           background: ${LIGHT} !important;
           color: ${NAVY} !important;
         }
+        .nav-cat-link[data-selected="true"],
+        .nav-lang-link[data-selected="true"],
+        .nav-icon-hover[data-selected="true"],
+        .nav-profile-toggle[data-selected="true"],
+        .nav-mobile-action[data-selected="true"] {
+          background: ${ACTIVE_BG} !important;
+          color: ${NAVY} !important;
+          border-color: ${BORDER} !important;
+        }
+        .nav-cat-link[data-selected="true"] { text-decoration: underline !important; }
+        .nav-lang-link:hover,
+        .nav-lang-link:active,
+        .nav-icon-hover:active,
+        .nav-profile-toggle:active,
+        .nav-mobile-action:active {
+          background: ${ACTIVE_BG} !important;
+          color: ${NAVY} !important;
+        }
+        .nav-cat-link:focus-visible,
+        .nav-lang-link:focus-visible,
+        .nav-icon-hover:focus-visible,
+        .nav-profile-toggle:focus-visible,
+        .nav-mobile-action:focus-visible {
+          outline: 2px solid ${ACTIVE_BLUE};
+          outline-offset: 2px;
+        }
         .nav-mobile-cat:active {
-          background: ${LIGHT};
+          background: ${ACTIVE_BG};
+        }
+        .om-storefront .nav-profile-toggle:hover {
+          background: ${LIGHT} !important;
+          border-color: #C59B47 !important;
         }
       `}</style>
 
       <nav style={{
         position: 'sticky', top: 0, zIndex: 30,
-        background: '#fff',
+        background: BG,
         borderBottom: `1px solid ${BORDER}`,
         boxShadow: scrolled ? '0 2px 12px rgba(44,62,80,0.08)' : 'none',
         transition: 'box-shadow 0.2s',
       }}>
 
         {/* ── Top bar ────────────────────────────────────────────────────── */}
-        <div style={{ background: GRAD, padding: '6px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="nav-announcement-bar" style={{ background: GRAD, padding: '6px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <span style={{ color: NAVY, fontSize: 12, fontWeight: 500 }}>
             🕉 Free shipping on orders above ₹999
           </span>
@@ -198,10 +238,10 @@ export default function Navbar() {
                 fontSize: 13.5, color: NAVY, background: BG,
                 outline: 'none',
               }}
-              onFocus={e => { e.target.style.borderColor = 'rgb(135,174,201)'; e.target.style.background = '#fff'; }}
+              onFocus={e => { e.target.style.borderColor = '#C59B47'; e.target.style.background = '#fff'; }}
               onBlur={e  => { e.target.style.borderColor = BORDER; e.target.style.background = BG; }}
             />
-            <button type="submit" style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex' }}>
+            <button type="submit" className="nav-icon-hover" style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex' }}>
               <FiSearch size={17} />
             </button>
           </form>
@@ -215,6 +255,8 @@ export default function Navbar() {
               onClick={() => setMobileSearch(!mobileSearch)}
               style={iconBtn}
               aria-label="Search"
+              aria-pressed={mobileSearch}
+              data-selected={mobileSearch}
             >
               <FiSearch size={19} />
             </button>
@@ -225,6 +267,8 @@ export default function Navbar() {
               onClick={toggleTheme}
               style={iconBtn}
               title="Toggle theme"
+              aria-pressed={theme === 'dark'}
+              data-selected={theme === 'dark'}
             >
               {theme === 'dark' ? <FiSun size={19} /> : <FiMoon size={19} />}
             </button>
@@ -235,6 +279,8 @@ export default function Navbar() {
               className="nav-wishlist-btn nav-icon-hover"
               style={{ ...iconBtn, color: MUTED }}
               aria-label="Wishlist"
+              aria-current={pathname.startsWith('/wishlist') ? 'page' : undefined}
+              data-selected={pathname.startsWith('/wishlist')}
             >
               <FiHeart size={19} />
               {wishlistCount > 0 && <span style={badge}>{wishlistCount}</span>}
@@ -246,6 +292,8 @@ export default function Navbar() {
               className="nav-icon-hover"
               style={{ ...iconBtn, color: MUTED }}
               aria-label="Cart"
+              aria-current={pathname.startsWith('/cart') ? 'page' : undefined}
+              data-selected={pathname.startsWith('/cart')}
             >
               <FiShoppingCart size={19} />
               {cartCount > 0 && <span style={badge}>{cartCount}</span>}
@@ -258,27 +306,32 @@ export default function Navbar() {
             {session ? (
               <div style={{ position: 'relative' }}>
                 <button
+                  className="nav-profile-toggle"
                   onClick={e => { e.stopPropagation(); setUserMenuOpen(!userMenuOpen); }}
+                  aria-expanded={userMenuOpen}
+                  data-selected={userMenuOpen || pathname.startsWith('/profile')}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 7,
                     padding: '5px 10px 5px 5px',
-                    background: BG, border: `1.5px solid ${BORDER}`,
+                    background: userMenuOpen || pathname.startsWith('/profile') ? ACTIVE_BG : '#FFFDF9',
+                    color: NAVY,
+                    border: '1.5px solid #C59B47',
                     borderRadius: 50, cursor: 'pointer',
-                    transition: 'border-color 0.15s',
+                    transition: 'background 0.15s, color 0.15s, border-color 0.15s',
                   }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgb(135,174,201)')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = BORDER)}
+                  onMouseEnter={e => { if (!userMenuOpen && !pathname.startsWith('/profile')) e.currentTarget.style.borderColor = '#C59B47'; }}
+                  onMouseLeave={e => { if (!userMenuOpen && !pathname.startsWith('/profile')) e.currentTarget.style.borderColor = BORDER; }}
                 >
                   {session.user?.image ? (
                     <img src={session.user.image} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }} />
                   ) : (
                     <div style={{
                       width: 28, height: 28, borderRadius: '50%',
-                      background: GRAD,
+                      background: '#D96B27',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 11, fontWeight: 600, color: NAVY,
+                      fontSize: 11, fontWeight: 700, color: '#FFFFFF',
                     }}>
-                      {session.user?.name?.slice(0, 2).toUpperCase() || 'U'}
+                      OM
                     </div>
                   )}
                   {/* Hide name on small screens */}
@@ -286,7 +339,7 @@ export default function Navbar() {
                     className="nav-user-name">
                     {session.user?.name?.split(' ')[0]}
                   </span>
-                  <FiChevronDown size={12} color={MUTED} />
+                  <FiChevronDown size={12} color={NAVY} />
                 </button>
 
                 {userMenuOpen && (
@@ -303,20 +356,29 @@ export default function Navbar() {
                       <div style={{ fontSize: 11.5, color: MUTED, marginTop: 1 }}>{session.user?.email}</div>
                     </div>
                     <Link href="/profile" onClick={() => setUserMenuOpen(false)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: NAVY, borderBottom: `1px solid ${BORDER}`, textDecoration: 'none' }}>
-                      <FiUser size={15} color={MUTED} /> My Profile
+                      className="nav-mobile-action"
+                      aria-current={pathname.startsWith('/profile') ? 'page' : undefined}
+                      data-selected={pathname.startsWith('/profile')}
+                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: pathname.startsWith('/profile') ? ACTIVE_BLUE : NAVY, background: pathname.startsWith('/profile') ? ACTIVE_BG : '#fff', borderBottom: `1px solid ${BORDER}`, textDecoration: 'none' }}>
+                      <FiUser size={15} color={pathname.startsWith('/profile') ? ACTIVE_BLUE : MUTED} /> My Profile
                     </Link>
                     <Link href="/orders" onClick={() => setUserMenuOpen(false)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: NAVY, borderBottom: `1px solid ${BORDER}`, textDecoration: 'none' }}>
-                      <FiPackage size={15} color={MUTED} /> My Orders
+                      className="nav-mobile-action"
+                      aria-current={pathname.startsWith('/orders') ? 'page' : undefined}
+                      data-selected={pathname.startsWith('/orders')}
+                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: pathname.startsWith('/orders') ? ACTIVE_BLUE : NAVY, background: pathname.startsWith('/orders') ? ACTIVE_BG : '#fff', borderBottom: `1px solid ${BORDER}`, textDecoration: 'none' }}>
+                      <FiPackage size={15} color={pathname.startsWith('/orders') ? ACTIVE_BLUE : MUTED} /> My Orders
                     </Link>
                     {(session.user as any)?.role === 'admin' && (
                       <Link href="/admin/dashboard" onClick={() => setUserMenuOpen(false)}
-                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: NAVY, fontWeight: 600, borderBottom: `1px solid ${BORDER}`, textDecoration: 'none', background: BG }}>
+                        className="nav-mobile-action"
+                        aria-current={pathname.startsWith('/admin') ? 'page' : undefined}
+                        data-selected={pathname.startsWith('/admin')}
+                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: pathname.startsWith('/admin') ? ACTIVE_BLUE : NAVY, fontWeight: 600, borderBottom: `1px solid ${BORDER}`, textDecoration: 'none', background: pathname.startsWith('/admin') ? ACTIVE_BG : BG }}>
                         🛡️ Admin Panel
                       </Link>
                     )}
-                    <button onClick={() => { signOut(); setUserMenuOpen(false); }}
+                    <button className="nav-mobile-action" onClick={() => { signOut(); setUserMenuOpen(false); }}
                       style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', fontSize: 13.5, color: '#e05252', background: 'none', border: 'none', cursor: 'pointer', width: '100%' }}>
                       <FiLogOut size={15} /> Sign Out
                     </button>
@@ -325,6 +387,7 @@ export default function Navbar() {
               </div>
             ) : (
               <button
+                className="nav-mobile-action"
                 onClick={() => signIn('google')}
                 style={{
                   padding: '7px 16px', borderRadius: 50,
@@ -345,6 +408,9 @@ export default function Navbar() {
               onClick={() => { setMobileOpen(!mobileOpen); setMobileSearch(false); }}
               style={{ ...iconBtn, marginLeft: 2 }}
               aria-label="Menu"
+              aria-expanded={mobileOpen}
+              aria-pressed={mobileOpen}
+              data-selected={mobileOpen}
             >
               {mobileOpen ? <FiX size={21} /> : <FiMenu size={21} />}
             </button>
@@ -367,10 +433,10 @@ export default function Navbar() {
                   color: NAVY, background: BG, outline: 'none',
                   boxSizing: 'border-box',
                 }}
-                onFocus={e => { e.target.style.borderColor = 'rgb(135,174,201)'; e.target.style.background = '#fff'; }}
+                onFocus={e => { e.target.style.borderColor = '#C59B47'; e.target.style.background = '#fff'; }}
                 onBlur={e  => { e.target.style.borderColor = BORDER; e.target.style.background = BG; }}
               />
-              <button type="submit" style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex' }}>
+              <button type="submit" className="nav-icon-hover" style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: MUTED, display: 'flex' }}>
                 <FiSearch size={17} />
               </button>
             </form>
@@ -383,39 +449,56 @@ export default function Navbar() {
           padding: '0 20px 10px',
           alignItems: 'center', gap: 2, flexWrap: 'wrap',
         }}>
-          {categories.map(cat => (
-            <Link
-              key={cat}
-              href={`/category/${cat.toLowerCase().replace(/ /g, '-')}`}
-              className="nav-cat-link"
-              style={{
-                padding: '5px 13px', fontSize: 14.5, fontWeight: 800,
-                color: MUTED, borderRadius: 50,
-                border: '1.5px solid transparent',
-                textDecoration: 'none', whiteSpace: 'nowrap',
-                transition: 'all 0.15s',
-              }}
-            >
-              {cat}
-            </Link>
-          ))}
+          {categories.map(cat => {
+            const href = `/category/${cat.toLowerCase().replace(/ /g, '-')}`;
+            const isActive = pathname === href || pathname.startsWith(`${href}/`) || (cat === 'Books' && pathname === '/shop');
+            return (
+              <Link
+                key={cat}
+                href={href}
+                className="nav-cat-link"
+                aria-current={isActive ? 'page' : undefined}
+                data-selected={isActive}
+                style={{
+                  padding: '5px 13px', fontSize: 14.5, fontWeight: isActive ? 900 : 800,
+                  color: isActive ? ACTIVE_BLUE : MUTED, borderRadius: 50,
+                  background: isActive ? ACTIVE_BG : 'transparent',
+                  border: `1.5px solid ${isActive ? BORDER : 'transparent'}`,
+                  textDecoration: isActive ? 'underline' : 'none',
+                  textUnderlineOffset: isActive ? '7px' : undefined,
+                  textDecorationThickness: isActive ? '2px' : undefined,
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.15s',
+                }}
+              >
+                {cat}
+              </Link>
+            );
+          })}
           <div style={{ width: 1, height: 16, background: BORDER, margin: '0 6px' }} />
-          {languages.map(lang => (
-            <Link
-              key={lang}
-              href={`/shop?language=${lang}`}
-              className="nav-lang-link"
-              style={{
-                padding: '5px 13px', fontSize: 12.5, fontWeight: 600,
-                color: NAVY, borderRadius: 50,
-                background: BG, border: `1.5px solid ${BORDER}`,
-                textDecoration: 'none', whiteSpace: 'nowrap',
-                transition: 'all 0.15s',
-              }}
-            >
-              {lang}
-            </Link>
-          ))}
+          {languages.map(lang => {
+            const isActive = activeLanguage?.toLowerCase() === lang.toLowerCase();
+            return (
+              <Link
+                key={lang}
+                href={`/shop?language=${lang}`}
+                onClick={() => setActiveLanguage(lang)}
+                className="nav-lang-link"
+                aria-current={isActive ? 'page' : undefined}
+                data-selected={isActive}
+                style={{
+                  padding: '5px 13px', fontSize: 12.5, fontWeight: 600,
+                  color: isActive ? ACTIVE_BLUE : NAVY, borderRadius: 50,
+                  background: isActive ? ACTIVE_BG : BG,
+                  border: `1.5px solid ${BORDER}`,
+                  textDecoration: 'none', whiteSpace: 'nowrap',
+                  transition: 'all 0.15s',
+                }}
+              >
+                {lang}
+              </Link>
+            );
+          })}
         </div>
 
         {/* ── Mobile slide-down menu ─────────────────────────────────────── */}
@@ -428,15 +511,22 @@ export default function Navbar() {
                 Categories
               </div>
               {categories.map(cat => (
-                <Link
+                      <Link
                   key={cat}
                   href={`/category/${cat.toLowerCase().replace(/ /g, '-')}`}
                   onClick={() => setMobileOpen(false)}
                   className="nav-mobile-cat"
+                  aria-current={pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop') ? 'page' : undefined}
+                  data-selected={pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop')}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '12px 20px', fontSize: 14.5, fontWeight: 500,
-                    color: NAVY, textDecoration: 'none',
+                    padding: '12px 20px', fontSize: 14.5,
+                    borderRadius: 8,
+                    fontWeight: pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop') ? 700 : 500,
+                    color: pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop') ? ACTIVE_BLUE : NAVY,
+                    background: pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop') ? ACTIVE_BG : 'transparent',
+                    textDecoration: pathname === `/category/${cat.toLowerCase().replace(/ /g, '-')}` || (cat === 'Books' && pathname === '/shop') ? 'underline' : 'none',
+                    textUnderlineOffset: '4px',
                     borderBottom: `1px solid ${BORDER}`,
                     transition: 'background 0.12s',
                   }}
@@ -463,11 +553,16 @@ export default function Navbar() {
                   <Link
                     key={lang}
                     href={`/shop?language=${lang}`}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => { setActiveLanguage(lang); setMobileOpen(false); }}
+                    aria-current={activeLanguage?.toLowerCase() === lang.toLowerCase() ? 'page' : undefined}
+                    data-selected={activeLanguage?.toLowerCase() === lang.toLowerCase()}
+                    className="nav-mobile-action"
                     style={{
                       padding: '8px 18px', borderRadius: 50,
-                      background: BG, border: `1.5px solid ${BORDER}`,
-                      fontSize: 13.5, fontWeight: 600, color: NAVY,
+                      background: activeLanguage?.toLowerCase() === lang.toLowerCase() ? ACTIVE_BG : BG,
+                      border: `1.5px solid ${BORDER}`,
+                      fontSize: 13.5, fontWeight: 600,
+                      color: activeLanguage?.toLowerCase() === lang.toLowerCase() ? ACTIVE_BLUE : NAVY,
                       textDecoration: 'none', transition: 'all 0.15s',
                     }}
                   >
@@ -480,16 +575,25 @@ export default function Navbar() {
             {/* Quick links */}
             <div style={{ padding: '12px 20px 16px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Link href="/wishlist" onClick={() => setMobileOpen(false)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: NAVY, textDecoration: 'none', fontWeight: 500 }}>
-                <FiHeart size={14} color={MUTED} /> Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
+                aria-current={pathname.startsWith('/wishlist') ? 'page' : undefined}
+                data-selected={pathname.startsWith('/wishlist')}
+                className="nav-mobile-action"
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: pathname.startsWith('/wishlist') ? ACTIVE_BG : BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: pathname.startsWith('/wishlist') ? ACTIVE_BLUE : NAVY, textDecoration: 'none', fontWeight: 500 }}>
+                <FiHeart size={14} color={pathname.startsWith('/wishlist') ? ACTIVE_BLUE : MUTED} /> Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
               </Link>
               <Link href="/cart" onClick={() => setMobileOpen(false)}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: NAVY, textDecoration: 'none', fontWeight: 500 }}>
-                <FiShoppingCart size={14} color={MUTED} /> Cart {cartCount > 0 && `(${cartCount})`}
+                aria-current={pathname.startsWith('/cart') ? 'page' : undefined}
+                data-selected={pathname.startsWith('/cart')}
+                className="nav-mobile-action"
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: pathname.startsWith('/cart') ? ACTIVE_BG : BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: pathname.startsWith('/cart') ? ACTIVE_BLUE : NAVY, textDecoration: 'none', fontWeight: 500 }}>
+                <FiShoppingCart size={14} color={pathname.startsWith('/cart') ? ACTIVE_BLUE : MUTED} /> Cart {cartCount > 0 && `(${cartCount})`}
               </Link>
               <button onClick={toggleTheme}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: NAVY, cursor: 'pointer', fontWeight: 500 }}>
-                {theme === 'dark' ? <><FiSun size={14} color={MUTED} /> Light</> : <><FiMoon size={14} color={MUTED} /> Dark</>}
+                aria-pressed={theme === 'dark'}
+                data-selected={theme === 'dark'}
+                className="nav-mobile-action"
+                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 50, background: theme === 'dark' ? ACTIVE_BG : BG, border: `1.5px solid ${BORDER}`, fontSize: 13, color: theme === 'dark' ? ACTIVE_BLUE : NAVY, cursor: 'pointer', fontWeight: 500 }}>
+                {theme === 'dark' ? <><FiSun size={14} color={ACTIVE_BLUE} /> Light</> : <><FiMoon size={14} color={MUTED} /> Dark</>}
               </button>
             </div>
 
@@ -497,6 +601,7 @@ export default function Navbar() {
             {!session && (
               <div style={{ padding: '0 20px 20px' }}>
                 <button
+                  className="nav-mobile-action"
                   onClick={() => signIn('google')}
                   style={{
                     width: '100%', padding: '12px', borderRadius: 50,
@@ -525,6 +630,7 @@ export default function Navbar() {
                   </div>
                 </div>
                 <button
+                  className="nav-mobile-action"
                   onClick={() => { signOut(); setMobileOpen(false); }}
                   style={{ width: '100%', padding: '11px', borderRadius: 50, background: 'none', border: `1.5px solid #f0c8c8`, fontSize: 13.5, fontWeight: 600, color: '#e05252', cursor: 'pointer' }}
                 >

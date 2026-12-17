@@ -61,13 +61,13 @@ export default function BookCard({ book }: { book: Book }) {
       <div className="book-card" style={{ position: 'relative' }}>
         {/* Discount Badge */}
         {book.discount && book.discount > 0 && (
-          <div style={{ position: 'absolute', top: 10, left: 10, background: '#1F3A52', color: '#fff', borderRadius: 6, padding: '3px 8px', fontSize: 12, fontWeight: 600, zIndex: 2 }}>
+          <div style={{ position: 'absolute', top: 10, left: 10, background: '#D96B27', color: '#fff', borderRadius: 6, padding: '3px 8px', fontSize: 12, fontWeight: 600, zIndex: 2 }}>
             {book.discount}% OFF
           </div>
         )}
         {/* Wishlist */}
-        <button onClick={toggleWishlist} style={{ position: 'absolute', top: 10, right: 10, background: wishlisted ? '#1F3A52' : 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-          <FiHeart size={15} color={wishlisted ? '#fff' : '#1F3A52'} fill={wishlisted ? '#fff' : 'none'} />
+        <button onClick={toggleWishlist} style={{ position: 'absolute', top: 10, right: 10, background: wishlisted ? '#D96B27' : 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 2, boxShadow: '0 2px 8px rgba(61,30,16,0.12)' }}>
+          <FiHeart size={15} color={wishlisted ? '#fff' : '#C59B47'} fill={wishlisted ? '#fff' : 'none'} />
         </button>
 
         {/* Image */}
@@ -76,7 +76,7 @@ export default function BookCard({ book }: { book: Book }) {
             src={book.images?.[0] || '/placeholder-book.jpg'}
             alt={book.title}
             style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', transition: 'transform 0.3s' }}
-            onError={e => { (e.target as HTMLImageElement).src = 'https://placehold.co/300x400/f5efe6/b5451b?text=Book'; }}
+            onError={e => { (e.target as HTMLImageElement).src = 'https://placehold.co/300x400/FDF8F0/D96B27?text=Book'; }}
           />
         </div>
 
@@ -113,9 +113,9 @@ export default function BookCard({ book }: { book: Book }) {
 
           <button
             onClick={addToCart}
-            className="btn-primary"
+            className="btn-cart"
             disabled={addingCart || book.stock === 0}
-            style={{ width: '100%', justifyContent: 'center', padding: '8px', fontSize: 13 }}
+            style={{ width: '100%', justifyContent: 'center', padding: '8px', fontSize: 13 ,backgroundColor:"#ad5d24",color:"white",borderRadius:"6px",border:"none",cursor:"pointer"}}
           >
             <FiShoppingCart size={14} />
             {book.stock === 0 ? 'Out of Stock' : addingCart ? 'Adding...' : 'Add to Cart'}

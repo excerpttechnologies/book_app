@@ -4,7 +4,7 @@ import AdDisplay from '@/components/user/AdDisplay';
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="om-storefront" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
       <main style={{ flex: 1 }}>{children}</main>
       <Footer />

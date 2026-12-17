@@ -96,6 +96,16 @@ img { max-width: 100%; height: auto; }
 }
 .btn-gold:hover { filter: brightness(0.95); }
 
+.btn-cart {
+  display: inline-flex; align-items: center; gap: 8px;  padding: 10px 22px; background: #D65F32; color: #fff;
+  border: 1.5px solid #96BFDB; border-radius: var(--radius);
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.1s, box-shadow 0.2s; white-space: nowrap;
+}
+.btn-cart:hover { background: #162C46; border-color: #162C46; box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.btn-cart:active { transform: translateY(0); }
+.btn-cart:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
 .card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); box-shadow: var(--shadow-sm);
@@ -125,6 +135,282 @@ img { max-width: 100%; height: auto; }
   transition: transform 0.3s; overflow-y: auto;
 }
 .admin-content { margin-left: 260px; min-height: 100vh; background: var(--bg); }
+
+/* Traditional carved-wood treatment, scoped strictly to the admin dashboard. */
+.admin-dashboard-shell {
+  --bg: #f7ecd7;
+  --bg-secondary: #f1dfbf;
+  --surface: #fff7e8;
+  --surface-2: #fbefd9;
+  --border: #c99a58;
+  --border-strong: #a97735;
+  --text-primary: #4b2b21;
+  --text-secondary: #684733;
+  --text-muted: #8b6944;
+  --accent: #843d2d;
+  --accent-dark: #682b21;
+  --accent-light: #f0dfc2;
+  --gold: #a87931;
+  --gold-light: #f3e4c2;
+  --green: #587344;
+  --green-light: #e4ebd6;
+  --shadow-sm: 0 2px 6px rgba(111, 69, 29, 0.12);
+  --shadow-md: 0 5px 16px rgba(111, 69, 29, 0.14);
+  --shadow-lg: 0 9px 28px rgba(111, 69, 29, 0.17);
+  position: relative;
+  isolation: isolate;
+  background-color: #f7ecd7 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 251, 235, 0.96), transparent 58%),
+    repeating-linear-gradient(45deg, rgba(158, 111, 53, 0.035) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(158, 111, 53, 0.025) 0 1px, transparent 1px 10px) !important;
+}
+
+.admin-dashboard-shell::before {
+  content: '';
+  position: fixed;
+  inset: 5px;
+  z-index: 80;
+  pointer-events: none;
+  border: 2px solid #b98542;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px rgba(255, 248, 226, 0.88), inset 0 0 0 5px rgba(157, 101, 43, 0.58);
+}
+
+.admin-dashboard-shell::after {
+  content: '❀';
+  position: fixed;
+  z-index: 81;
+  pointer-events: none;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 12px;
+  color: #a97735;
+  background: #f8eedb;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  line-height: 1;
+  text-shadow: 0 1px 0 #fff8e9;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar {
+  background-color: #f3e3c4;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 231, 0.96), transparent 56%),
+    repeating-linear-gradient(135deg, rgba(142, 91, 39, 0.055) 0 1px, transparent 1px 8px),
+    linear-gradient(90deg, rgba(169, 119, 53, 0.14), transparent 12%, transparent 88%, rgba(169, 119, 53, 0.14));
+  border-right: 3px double #b98542;
+  box-shadow: inset -5px 0 12px rgba(118, 72, 30, 0.09);
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar::after {
+  content: '❀';
+  position: absolute;
+  top: 47%;
+  right: 4px;
+  z-index: 0;
+  color: rgba(157, 101, 43, 0.18);
+  font-family: Georgia, serif;
+  font-size: 74px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar > div:first-child {
+  border-bottom: 3px double var(--border-strong) !important;
+  background: linear-gradient(180deg, rgba(255, 249, 232, 0.82), rgba(241, 223, 191, 0.5));
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar nav a {
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar nav a[style*="accent-light"] {
+  color: #fff8e9 !important;
+  background: linear-gradient(135deg, #8b4330, #713023) !important;
+  border-color: #a96743 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 187, 0.28), 0 2px 5px rgba(92, 48, 28, 0.19);
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar nav a:hover {
+  color: #6f3829 !important;
+  background: linear-gradient(135deg, #f8e9cd, #eddbb6) !important;
+  border-color: #d3b27e !important;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar nav a[style*="accent-light"]:hover {
+  color: #fff8e9 !important;
+  background: linear-gradient(135deg, #8b4330, #713023) !important;
+  border-color: #a96743 !important;
+}
+
+.admin-dashboard-shell .admin-dashboard-sidebar > div:last-child {
+  background: linear-gradient(180deg, #f6e8cd, #ecd7ad) !important;
+  border-top: 3px double var(--border-strong) !important;
+}
+
+.admin-dashboard-shell .admin-content {
+  background-color: #f7ecd7;
+  background-image:
+    radial-gradient(circle at 96% 28%, rgba(177, 130, 65, 0.10) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 96% 28%, transparent 0 28px, rgba(177, 130, 65, 0.08) 29px 30px, transparent 31px),
+    linear-gradient(135deg, rgba(255, 250, 237, 0.82), rgba(247, 236, 215, 0.8)) !important;
+}
+
+.admin-dashboard-shell .admin-content > div:first-child {
+  background: linear-gradient(90deg, rgba(244, 229, 199, 0.96), rgba(255, 248, 231, 0.96)) !important;
+  border-bottom: 3px double #c49a5b !important;
+  box-shadow: 0 3px 9px rgba(111, 69, 29, 0.08);
+}
+
+.admin-dashboard-shell .admin-content > div:first-child a {
+  color: #704333 !important;
+}
+
+.admin-dashboard-page {
+  position: relative;
+  min-height: calc(100vh - 108px);
+  padding: 16px;
+  border: 1px solid #bf8d4a;
+  border-radius: 16px;
+  outline: 1px solid rgba(169, 119, 53, 0.48);
+  outline-offset: -6px;
+  background-color: rgba(255, 248, 232, 0.62);
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(184, 137, 71, 0.12) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 100% 0%, transparent 0 34px, rgba(184, 137, 71, 0.10) 35px 36px, transparent 37px),
+    radial-gradient(circle at 0% 100%, rgba(184, 137, 71, 0.12) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 0% 100%, transparent 0 34px, rgba(184, 137, 71, 0.10) 35px 36px, transparent 37px),
+    repeating-linear-gradient(45deg, rgba(153, 105, 47, 0.028) 0 1px, transparent 1px 8px);
+  box-shadow: inset 0 0 0 3px rgba(255, 250, 237, 0.94), inset 0 0 0 5px rgba(183, 135, 66, 0.28), 0 4px 16px rgba(111, 69, 29, 0.08);
+}
+
+.admin-dashboard-page .card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #c99a58;
+  border-radius: 12px;
+  background-color: #fff8e9;
+  background-image:
+    radial-gradient(circle at 96% 96%, rgba(178, 126, 57, 0.10) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 96% 96%, transparent 0 27px, rgba(178, 126, 57, 0.085) 28px 29px, transparent 30px),
+    linear-gradient(145deg, rgba(255, 252, 240, 0.94), rgba(250, 238, 214, 0.84));
+  box-shadow: 0 2px 7px rgba(111, 69, 29, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+
+.admin-dashboard-page .card::after {
+  content: '❀';
+  position: absolute;
+  right: 10px;
+  bottom: -7px;
+  z-index: 0;
+  color: rgba(157, 101, 43, 0.20);
+  font-family: Georgia, serif;
+  font-size: 58px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.admin-dashboard-page .card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-dashboard-page h1,
+.admin-dashboard-page h3 {
+  color: #65372b;
+}
+
+.admin-dashboard-page button {
+  border: 1px solid transparent;
+}
+
+.admin-dashboard-page .card th {
+  background: #f1dfbf;
+  color: #755337;
+  border-bottom-color: #d5b27b;
+}
+
+.admin-dashboard-page .card tbody td {
+  border-bottom-color: rgba(183, 135, 66, 0.24);
+}
+
+.admin-dashboard-page .card tbody tr:hover {
+  background: rgba(241, 223, 191, 0.42);
+}
+
+.admin-dashboard-page .card a {
+  color: #844536 !important;
+  text-decoration: underline;
+  text-decoration-color: rgba(132, 69, 54, 0.35);
+  text-underline-offset: 3px;
+}
+
+.dark .admin-dashboard-shell {
+  --bg: #211a12;
+  --bg-secondary: #302519;
+  --surface: #2b2117;
+  --surface-2: #34281b;
+  --border: #72552e;
+  --border-strong: #94703b;
+  --text-primary: #f3e6ca;
+  --text-secondary: #dbc39c;
+  --text-muted: #b39362;
+  --accent: #c16b4b;
+  --accent-dark: #d4845f;
+  --accent-light: #563326;
+  --gold: #d0a04f;
+  --gold-light: #46371f;
+  --green: #9ab17c;
+  --green-light: #2c3b28;
+  background-color: #211a12 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(86, 62, 33, 0.42), transparent 58%),
+    repeating-linear-gradient(45deg, rgba(195, 151, 81, 0.035) 0 1px, transparent 1px 9px);
+}
+
+.dark .admin-dashboard-shell::after { background: #211a12; color: #d0a04f; }
+.dark .admin-dashboard-shell .admin-dashboard-sidebar {
+  background-color: #2a2016;
+  background-image: repeating-linear-gradient(135deg, rgba(195, 151, 81, 0.055) 0 1px, transparent 1px 8px), linear-gradient(90deg, rgba(195, 151, 81, 0.12), transparent 18%, transparent 82%, rgba(195, 151, 81, 0.12));
+}
+.dark .admin-dashboard-shell .admin-dashboard-sidebar > div:first-child,
+.dark .admin-dashboard-shell .admin-dashboard-sidebar > div:last-child,
+.dark .admin-dashboard-shell .admin-content > div:first-child {
+  background: linear-gradient(90deg, #302519, #382a1b) !important;
+}
+.dark .admin-dashboard-shell .admin-dashboard-sidebar nav a[style*="accent-light"] {
+  color: #fff0d4 !important;
+  background: linear-gradient(135deg, #7d3b2b, #5c2c22) !important;
+}
+.dark .admin-dashboard-shell .admin-dashboard-sidebar nav a[style*="accent-light"]:hover {
+  color: #fff0d4 !important;
+  background: linear-gradient(135deg, #7d3b2b, #5c2c22) !important;
+}
+.dark .admin-dashboard-shell .admin-content {
+  background-color: #211a12;
+  background-image: radial-gradient(circle at 96% 28%, rgba(195, 151, 81, 0.08) 0 2px, transparent 2.5px), linear-gradient(135deg, #241b12, #211a12) !important;
+}
+.dark .admin-dashboard-page {
+  background-color: rgba(48, 36, 23, 0.7);
+  border-color: #94703b;
+}
+.dark .admin-dashboard-page .card {
+  background-color: #2b2117;
+  background-image: radial-gradient(circle at 96% 96%, rgba(195, 151, 81, 0.10) 0 2px, transparent 2.5px), linear-gradient(145deg, #302519, #291f15);
+}
+.dark .admin-dashboard-page .card::after { color: rgba(205, 160, 83, 0.20); }
+.dark .admin-dashboard-page h1,
+.dark .admin-dashboard-page h3 { color: #f0d7aa; }
+.dark .admin-dashboard-page .card th { background: #382a1b; color: #d7bd91; }
+.dark .admin-dashboard-page .card a { color: #e0a27a !important; }
 
 @media (max-width: 768px) {
   .admin-sidebar { transform: translateX(-100%); }

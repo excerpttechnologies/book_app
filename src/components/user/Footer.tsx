@@ -10,7 +10,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer style={{ background: 'var(--text-primary)', color: '#fff', marginTop: 'auto' }}>
+    <footer style={{ background: '#183B56', borderTop: '3px solid #C59B47', color: '#fff', marginTop: 'auto' }}>
       <div style={{ maxWidth: 1280, margin: '0 auto', padding: '48px 20px 24px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 40, marginBottom: 40 }}>
           {/* Brand */}
@@ -24,7 +24,7 @@ export default function Footer() {
             <div style={{ display: 'flex', gap: 10 }}>
               {[FiFacebook, FiInstagram, FiYoutube].map((Icon, i) => (
                 <a key={i} href="#" style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', transition: 'background 0.2s' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#1F3A52') }
+                  onMouseEnter={e => (e.currentTarget.style.background = '#2F6F9F') }
                   onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}>
                   <Icon size={15} />
                 </a>

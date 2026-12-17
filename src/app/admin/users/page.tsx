@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiSearch, FiSlash, FiCheckCircle, FiMail } from 'react-icons/fi';
+import { FiSearch, FiSlash, FiCheckCircle, FiTrash2 } from 'react-icons/fi';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
@@ -10,6 +10,10 @@ export default function AdminUsersPage() {
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [page, setPage] = useState(1);
+  const [userPendingDeletion, setUserPendingDeletion] = useState<any | null>(null);
+  const [userPendingBlock, setUserPendingBlock] = useState<any | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [blockingUserId, setBlockingUserId] = useState<string | null>(null);
 
   const fetchUsers = () => {
     setLoading(true);
@@ -25,9 +29,41 @@ export default function AdminUsersPage() {
 
   const toggleStatus = async (userId: string, currentStatus: string) => {
     const newStatus = currentStatus === 'blocked' ? 'active' : 'blocked';
-    await fetch(`/api/users/${userId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
-    toast.success(`User ${newStatus}`);
-    fetchUsers();
+    setBlockingUserId(userId);
+    try {
+      const response = await fetch(`/api/users/${userId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: newStatus }) });
+      if (!response.ok) throw new Error('Failed to update user status');
+      toast.success(`User ${newStatus}`);
+      setUserPendingBlock(null);
+      fetchUsers();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update user status');
+    } finally {
+      setBlockingUserId(null);
+    }
+  };
+
+  const deleteUser = async () => {
+    if (!userPendingDeletion) return;
+    const userId = userPendingDeletion._id;
+    setDeletingUserId(userId);
+    try {
+      const response = await fetch(`/api/users/${userId}`, { method: 'DELETE' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to delete user');
+
+      toast.success('User deleted');
+      setUserPendingDeletion(null);
+      if (users.length === 1 && page > 1) {
+        setPage(currentPage => currentPage - 1);
+      } else {
+        await fetchUsers();
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete user');
+    } finally {
+      setDeletingUserId(null);
+    }
   };
 
   return (
@@ -105,11 +141,18 @@ export default function AdminUsersPage() {
                   <td style={{ fontSize: 12, color: 'var(--text-muted)' }}>{new Date(user.createdAt).toLocaleDateString()}</td>
                   <td><span className={`badge ${user.status === 'active' ? 'badge-green' : 'badge-red'}`}>{user.status}</span></td>
                   <td>
-                    <button onClick={() => toggleStatus(user._id, user.status)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 12, background: user.status === 'blocked' ? 'var(--green-light)' : 'var(--accent-light)', color: user.status === 'blocked' ? 'var(--green)' : 'var(--accent)' }}>
-                      {user.status === 'blocked' ? <FiCheckCircle size={12} /> : <FiSlash size={12} />}
-                      {user.status === 'blocked' ? 'Approve' : 'Block'}
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <button onClick={() => user.status === 'blocked' ? void toggleStatus(user._id, user.status) : setUserPendingBlock(user)}
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 12, background: user.status === 'blocked' ? 'var(--green-light)' : 'var(--accent-light)', color: user.status === 'blocked' ? 'var(--green)' : 'var(--accent)' }}>
+                        {user.status === 'blocked' ? <FiCheckCircle size={12} /> : <FiSlash size={12} />}
+                        {user.status === 'blocked' ? 'Approve' : 'Block'}
+                      </button>
+                      <button onClick={() => setUserPendingDeletion(user)}
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 12, background: 'var(--accent-light)', color: 'var(--accent)' }}>
+                        <FiTrash2 size={12} />
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -124,6 +167,36 @@ export default function AdminUsersPage() {
           </div>
         )}
       </div>
+
+      {userPendingDeletion && (
+        <div className="overlay" role="presentation">
+          <div role="dialog" aria-modal="true" aria-labelledby="delete-user-title" style={{ background: 'var(--surface)', borderRadius: 16, width: '90vw', maxWidth: 420, padding: 24, boxShadow: 'var(--shadow-lg)' }}>
+            <h2 id="delete-user-title" style={{ fontSize: '1.1rem', marginBottom: 12 }}>Confirm Delete</h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>Are you sure you want to delete this user?</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button onClick={() => setUserPendingDeletion(null)} disabled={deletingUserId !== null} className="btn-secondary">Cancel</button>
+              <button onClick={() => void deleteUser()} disabled={deletingUserId !== null} className="btn-primary">
+                {deletingUserId ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {userPendingBlock && (
+        <div className="overlay" role="presentation">
+          <div role="dialog" aria-modal="true" aria-labelledby="block-user-title" style={{ background: 'var(--surface)', borderRadius: 16, width: '90vw', maxWidth: 420, padding: 24, boxShadow: 'var(--shadow-lg)' }}>
+            <h2 id="block-user-title" style={{ fontSize: '1.1rem', marginBottom: 12 }}>Confirm Block</h2>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>Are you sure you want to block this user?</p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <button onClick={() => setUserPendingBlock(null)} disabled={blockingUserId !== null} className="btn-secondary">Cancel</button>
+              <button onClick={() => void toggleStatus(userPendingBlock._id, userPendingBlock.status)} disabled={blockingUserId !== null} className="btn-primary">
+                {blockingUserId ? 'Blocking…' : 'Block'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
